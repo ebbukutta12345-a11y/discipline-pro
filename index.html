@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101713">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Discipline Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1411;--panel:#17231d;--panel2:#1d2c24;--line:#2b4034;--text:#f2f7f3;--muted:#a5b8aa;--green:#65dc98;--green2:#2c9b61;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3025 0,#0d1411 55%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:720px;margin:auto;padding:20px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 20px}.brand{font-size:24px;font-weight:850;letter-spacing:.2px}.brand span{color:var(--green)}.date{color:var(--muted);font-size:13px;text-align:right}
+.card{background:linear-gradient(145deg,#1a2a21,#142019);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0003}
+.hero h1{font-size:24px;margin:0 0 5px}.muted{color:var(--muted)}.progressrow{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;font-weight:700}.pct{color:var(--green);font-size:24px}.track{height:11px;background:#304238;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#2c9b61,#79efaa);border-radius:20px;transition:width .2s}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}.sectionhead h2{font-size:18px;margin:0}.habit{display:flex;align-items:center;gap:12px;padding:14px 12px;background:#19271f;border:1px solid #2b4034;border-radius:15px;margin:9px 0}.habit input[type=checkbox]{appearance:none;width:25px;height:25px;flex:none;border:2px solid #6e8978;border-radius:8px;margin:0;display:grid;place-items:center;cursor:pointer}.habit input:checked{background:var(--green2);border-color:var(--green)}.habit input:checked:after{content:"✓";font-size:18px;font-weight:900;color:white}.habit .emoji{font-size:22px}.habit .name{font-weight:700}.habit .desc{font-size:12px;color:var(--muted);margin-top:2px}.habit.done .name{text-decoration:line-through;color:#a5b8aa}
+input,button{font:inherit}.moneybox{display:flex;gap:8px;margin-top:12px}.moneybox input,.addrow input{min-width:0;flex:1;background:#0f1913;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px}
+button{border:0;border-radius:12px;padding:11px 15px;background:var(--green);color:#082013;font-weight:800;cursor:pointer}.secondary{background:#2a3c31;color:var(--text);border:1px solid var(--line)}.danger{background:#482929;color:#ffdede}
+.addrow{display:flex;gap:8px;margin-top:12px}.addrow input{width:100%}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#19271f;border:1px solid var(--line);border-radius:14px;padding:14px}.stat strong{display:block;font-size:22px;color:var(--green)}.stat small{color:var(--muted)}
+.historyitem{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px}.historyitem:last-child{border:0}.empty{color:var(--muted);font-size:14px;padding:10px 0}
+footer{text-align:center;color:#7f9687;font-size:12px;margin:26px 0 0}
+@media(min-width:600px){.wrap{padding-top:30px}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">DISCIPLINE <span>PRO</span> 🎯</div><div class="date" id="today"></div></header>
+  <section class="card hero">
+    <h1>আজকের মিশন</h1><div class="muted">ছোট ছোট অভ্যাস, বড় পরিবর্তন।</div>
+    <div class="progressrow"><span>Today's progress</span><span class="pct" id="pct">0%</span></div>
+    <div class="track"><div class="bar" id="bar"></div></div>
+    <div class="muted" style="font-size:13px;margin-top:9px" id="count">0 of 4 completed</div>
+  </section>
+
+  <div class="sectionhead"><h2>Daily habits</h2><span class="muted" style="font-size:12px">প্রতিদিন টিক দাও</span></div>
+  <section id="habits"></section>
+
+  <section class="card">
+    <h2 style="margin:0;font-size:18px">💰 আজকের সঞ্চয়</h2>
+    <div class="muted" style="font-size:13px;margin-top:4px">আজ কত টাকা জমিয়েছো? (টাকা)</div>
+    <div class="moneybox"><input id="saved" type="number" min="0" step="1" inputmode="numeric" placeholder="যেমন ৫০"><button id="saveMoney">Save</button></div>
+    <div class="muted" id="moneyStatus" style="font-size:13px;margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0;font-size:18px">➕ নিজের Task যোগ করো</h2>
+    <div class="addrow"><input id="newTask" maxlength="45" placeholder="যেমন: ২০ মিনিট হাঁটা"><button id="addTask">Add</button></div>
+    <div class="muted" style="font-size:12px;margin-top:8px">নিজের যোগ করা Task-ও প্রতিদিনের তালিকায় থাকবে।</div>
+  </section>
+
+  <div class="sectionhead"><h2>তোমার অগ্রগতি</h2></div>
+  <section class="card">
+    <div class="stats">
+      <div class="stat"><strong id="totalSaved">৳0</strong><small>মোট সঞ্চয়</small></div>
+      <div class="stat"><strong id="daysDone">0</strong><small>সম্পূর্ণ দিন</small></div>
+      <div class="stat"><strong id="bestStreak">0</strong><small>সেরা Streak (দিন)</small></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sectionhead" style="margin:0 0 8px"><h2>📅 Daily history</h2><button class="secondary" id="export">Backup</button></div>
+    <div id="history"></div>
+  </section>
+  <div class="actions"><button class="secondary" id="resetToday">আজকের Tick Reset</button><button class="secondary" id="export2">ডেটা Backup</button></div>
+  <footer>Discipline Pro · তোমার ডেটা এই ডিভাইসের ব্রাউজারেই থাকে।</footer>
+</div>
+<script>
+(() => {
+ const KEY='discipline-pro-v1';
+ const defaults=[
+  {id:'no_masturbation',name:'No Masturbation',desc:'নিজের লক্ষ্য ও আত্মনিয়ন্ত্রণ',emoji:'🧠'},
+  {id:'no_smoke',name:'No Smoking',desc:'আজ ধূমপান থেকে দূরে থাকো',emoji:'🚭'},
+  {id:'water',name:'Drink Water',desc:'পর্যাপ্ত পানি পান করো',emoji:'💧'},
+  {id:'exercise',name:'Exercise',desc:'শরীরচর্চা বা হাঁটা',emoji:'🏃'}
+ ];
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const dateLabel=s=>new Date(s+'T12:00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'short',year:'numeric'});
+ let data;
+ try{data=JSON.parse(localStorage.getItem(KEY))||{tasks:defaults,days:{}}}catch(e){data={tasks:defaults,days:{}}}
+ data.tasks=data.tasks||defaults;data.days=data.days||{};
+ const day=()=>data.days[today()]||(data.days[today()]={checks:{},saved:0});
+ const persist=()=>localStorage.setItem(KEY,JSON.stringify(data));
+ const el=id=>document.getElementById(id);
+ el('today').textContent=new Date().toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long'});
+ function render(){
+  const d=day();const root=el('habits');root.innerHTML='';
+  data.tasks.forEach(t=>{
+   const label=document.createElement('label');label.className='habit'+(d.checks[t.id]?' done':'');
+   const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!d.checks[t.id];cb.addEventListener('change',()=>{d.checks[t.id]=cb.checked;persist();render()});
+   const emoji=document.createElement('span');emoji.className='emoji';emoji.textContent=t.emoji||'⭐';
+   const body=document.createElement('span');body.style.flex='1';
+   const name=document.createElement('div');name.className='name';name.textContent=t.name;
+   const desc=document.createElement('div');desc.className='desc';desc.textContent=t.desc||'নিজের দৈনিক লক্ষ্য';
+   body.append(name,desc);label.append(cb,emoji,body);
+   if(t.custom){const del=document.createElement('button');del.className='danger';del.textContent='×';del.title='Task delete';del.style.padding='5px 11px';del.addEventListener('click',e=>{e.preventDefault();if(confirm('এই Task মুছে ফেলবে?')){data.tasks=data.tasks.filter(x=>x.id!==t.id);persist();render()}});label.append(del)}
+   root.append(label);
+  });
+  const total=data.tasks.length,done=data.tasks.filter(t=>d.checks[t.id]).length,p=total?Math.round(done/total*100):0;
+  el('pct').textContent=p+'%';el('bar').style.width=p+'%';el('count').textContent=done+' of '+total+' completed';
+  el('saved').value=d.saved||'';el('moneyStatus').textContent='আজকের সঞ্চয়: ৳'+Number(d.saved||0).toLocaleString('en-US');
+  const entries=Object.entries(data.days).sort((a,b)=>b[0].localeCompare(a[0]));
+  const totalSaved=entries.reduce((s,[,v])=>s+Number(v.saved||0),0);
+  el('totalSaved').textContent='৳'+totalSaved.toLocaleString('en-US');
+  const completedDays=entries.filter(([date,v])=>data.tasks.length>0&&data.tasks.every(t=>v.checks&&v.checks[t.id])).length;
+  el('daysDone').textContent=completedDays;
+  let best=0,streak=0,last=null;
+  const all=entries.slice().sort((a,b)=>a[0].localeCompare(b[0]));
+  all.forEach(([date,v])=>{const ok=data.tasks.length>0&&data.tasks.every(t=>v.checks&&v.checks[t.id]);if(ok){if(last){const diff=(new Date(date+'T12:00:00')-new Date(last+'T12:00:00'))/86400000;streak=diff===1?streak+1:1}else streak=1;best=Math.max(best,streak);last=date}else{streak=0;last=null}});
+  el('bestStreak').textContent=best;
+  const hist=el('history');hist.innerHTML='';
+  if(!entries.length){hist.innerHTML='<div class="empty">এখনো কোনো History নেই। আজকের Task টিক দেওয়া শুরু করো।</div>'}
+  entries.slice(0,14).forEach(([date,v])=>{const doneN=data.tasks.filter(t=>v.checks&&v.checks[t.id]).length;const row=document.createElement('div');row.className='historyitem';const a=document.createElement('span');a.textContent=dateLabel(date);const b=document.createElement('b');b.textContent=doneN+'/'+data.tasks.length+' · ৳'+Number(v.saved||0);row.append(a,b);hist.append(row)});
+ }
+ el('saveMoney').addEventListener('click',()=>{const n=Math.max(0,Number(el('saved').value)||0);day().saved=n;persist();render()});
+ el('addTask').addEventListener('click',()=>{const name=el('newTask').value.trim();if(!name)return;data.tasks.push({id:'custom_'+Date.now(),name,desc:'নিজের যোগ করা লক্ষ্য',emoji:'⭐',custom:true});el('newTask').value='';persist();render()});
+ el('newTask').addEventListener('keydown',e=>{if(e.key==='Enter')el('addTask').click()});
+ function backup(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='discipline-pro-backup.json';a.click();URL.revokeObjectURL(a.href)}
+ el('export').addEventListener('click',backup);el('export2').addEventListener('click',backup);
+ el('resetToday').addEventListener('click',()=>{if(confirm('আজকের সব Tick মুছে ফেলবে?')){day().checks={};persist();render()}});
+ persist();render();
+ if ('serviceWorker' in navigator) {
+   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ }
+})();
+</script>
+</body>
+</html>
